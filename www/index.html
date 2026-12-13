@@ -91,9 +91,6 @@
   .cardta::placeholder { color: var(--muted); }
   .notesArea { min-height: 48vh; }
 
-  .trialNote { color: var(--muted); font-size: .85rem; margin: -14px 0 26px; }
-  .trialNote .link { padding: 0; font-size: .85rem; }
-  #paywall { position: fixed; inset: 0; z-index: 60; background: var(--bg0); overflow-y: auto; }
   .drop.small { padding: 16px; border-radius: 12px; }
   .drop.small strong { font-size: 1rem; }
   .cardImgPreview { max-width: 100%; max-height: 160px; border-radius: 10px; display: block; }
@@ -118,9 +115,9 @@
   /* ---------- Home: swipeable Read / About ---------- */
   .home { position: fixed; inset: 0; display: flex; flex-direction: column; }
   .tabs { --p: 0; position: relative; flex: none; display: flex; gap: 4px; margin: max(14px, env(safe-area-inset-top)) auto 0; padding: 4px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); }
-  .tabs button { position: relative; z-index: 1; width: 80px; padding: 8px 0; border: 0; border-radius: 999px; background: transparent; font-weight: 600; font-size: .92rem; color: var(--muted); transition: color .2s; }
+  .tabs button { position: relative; z-index: 1; width: 62px; padding: 8px 0; border: 0; border-radius: 999px; background: transparent; font-weight: 600; font-size: .85rem; color: var(--muted); transition: color .2s; }
   .tabs button[aria-selected="true"] { color: var(--accent-ink); }
-  .tabind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: 80px; border-radius: 999px; background: var(--accent); transform: translateX(calc(var(--p) * 84px)); }
+  .tabind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: 62px; border-radius: 999px; background: var(--accent); transform: translateX(calc(var(--p) * 66px)); }
   .pager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
   .slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
@@ -201,11 +198,11 @@
     <button role="tab" id="tabRead" data-i="0" aria-selected="true">Read</button>
     <button role="tab" id="tabCards" data-i="1" aria-selected="false">Cards</button>
     <button role="tab" id="tabNotes" data-i="2" aria-selected="false">Notes</button>
-    <button role="tab" id="tabAbout" data-i="3" aria-selected="false">About</button>
+    <button role="tab" id="tabBlock" data-i="3" aria-selected="false">Block</button>
+    <button role="tab" id="tabAbout" data-i="4" aria-selected="false">About</button>
   </nav>
   <div class="pager" id="pager">
   <section class="slide" aria-label="Read"><div class="wrap">
-    <p class="trialNote" id="trialNote" hidden></p>
   <h1>Read one page at a time.</h1>
   <p class="lede">Every page gets a time limit. Move forward whenever you're ready. When time runs out, the next page opens on its own and the last one is gone. You can't go back.</p>
 
@@ -335,6 +332,18 @@
     <textarea id="notesArea" class="cardta notesArea" rows="16" placeholder="Start typing…"></textarea>
   </div></section>
 
+  <section class="slide" aria-label="Block"><div class="wrap">
+    <h1>App blocker</h1>
+    <p class="lede">Pick apps to lock. They are blocked automatically every day from <b>6–8 AM</b> and <b>6 PM–midnight</b>. During those hours you can only add apps, never remove them.</p>
+    <div id="blkNative">
+      <div class="cardAdd" id="blkStatus"></div>
+      <div class="cardBar"><span id="blkCount">0 selected</span><span id="blkSave" style="color:var(--accent)"></span></div>
+      <input id="blkSearch" class="cardta" style="resize:none" placeholder="Search apps…" />
+      <div id="blkList" style="margin-top:10px;display:grid;gap:6px;padding-bottom:24px"></div>
+    </div>
+    <p id="blkWeb" class="lede" hidden>The blocker only works in the installed Android app.</p>
+  </div></section>
+
   <section class="slide" aria-label="About"><div class="wrap">
     <h1>Timed Reader</h1>
     <p class="lede">A focused way to revise notes under a real time limit. Set how long each page gets, or split a total budget across the pages you choose, then read forward only — once a page's time is up or you move on, it's gone. Built to recreate exam-style pressure for fast, focused revision.</p>
@@ -385,26 +394,6 @@
   <button class="primary" id="again">Read another PDF</button>
 </main>
 
-<!-- Paywall -->
-<section id="paywall" hidden>
-  <div class="wrap">
-    <h1>Your free trial has ended</h1>
-    <p class="lede">Timed Reader is free to use for 3 days. To keep using it, send the payment below, then enter the unlock code you're sent.</p>
-
-    <div class="file">
-      <div><strong>Pay via UPI</strong><span id="payUpi">8799540585@ptsbi</span></div>
-    </div>
-    <p class="hint">You can also pay with an Amazon gift card instead — message me to arrange it.</p>
-    <p class="hint">After paying, send a screenshot of the payment to <strong id="payTelegram">@timedreader_bot</strong> on Telegram so I can send you the unlock code.</p>
-
-    <h2>Enter your unlock code</h2>
-    <div class="startpage">
-      <input id="unlockInput" type="text" placeholder="Unlock code" aria-label="Unlock code" autocapitalize="characters">
-      <button class="primary small" id="unlockBtn">Unlock</button>
-    </div>
-    <p id="unlockErr" class="err" role="alert" hidden></p>
-  </div>
-</section>
 
 <!-- Study (flashcards) -->
 <section id="study" hidden>
@@ -454,57 +443,6 @@
     clearTimeout(notesSaveT);
     notesSaveT = setTimeout(() => store.set('tr.notes', notesArea.value), 400);
   });
-
-  /* ---------- free trial + manual unlock ---------- */
-  const TRIAL_DAYS = 3, TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
-  const UNLOCK_HASH = '897b4c89'; // hash of the code "VRMLUGAGRI" - change both together, see note below
-  function codeHash(s) {
-    s = String(s || '').trim().toUpperCase();
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) {
-      hash ^= s.charCodeAt(i);
-      hash = Math.imul(hash, 0x01000193);
-    }
-    return (hash >>> 0).toString(16).padStart(8, '0');
-  }
-  let trialStart = parseInt(store.get('tr.trialStart') || '0', 10);
-  if (!trialStart) { trialStart = Date.now(); store.set('tr.trialStart', String(trialStart)); }
-  let unlocked = store.get('tr.unlocked') === '1';
-
-  function daysLeft() {
-    const rem = TRIAL_MS - (Date.now() - trialStart);
-    return Math.max(0, Math.ceil(rem / 86400000));
-  }
-  function checkTrial() {
-    if (unlocked) { $('paywall').hidden = true; $('trialNote').hidden = true; return; }
-    const dl = daysLeft();
-    if (dl <= 0) {
-      $('paywall').hidden = false;
-      $('trialNote').hidden = true;
-    } else {
-      $('paywall').hidden = true;
-      $('trialNote').hidden = false;
-      $('trialNote').textContent = dl + (dl === 1 ? ' day left in your free trial. ' : ' days left in your free trial. ');
-      const link = document.createElement('button');
-      link.className = 'link'; link.textContent = 'Already paid? Enter your code';
-      link.addEventListener('click', () => { $('paywall').hidden = false; });
-      $('trialNote').appendChild(link);
-    }
-  }
-  $('unlockBtn').addEventListener('click', () => {
-    const v = $('unlockInput').value;
-    if (v && codeHash(v) === UNLOCK_HASH) {
-      unlocked = true; store.set('tr.unlocked', '1');
-      $('unlockErr').hidden = true;
-      $('unlockInput').value = '';
-      checkTrial();
-    } else {
-      $('unlockErr').textContent = "That code didn't work. Check it and try again.";
-      $('unlockErr').hidden = false;
-    }
-  });
-  $('unlockInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlockBtn').click(); });
-  checkTrial();
 
   const MIN = 5, MAX = 10800, ZMIN = 0.5, ZMAX = 4;
   const ZSTEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
@@ -568,12 +506,76 @@
     $('tabRead').setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     $('tabCards').setAttribute('aria-selected', i === 1 ? 'true' : 'false');
     $('tabNotes').setAttribute('aria-selected', i === 2 ? 'true' : 'false');
-    $('tabAbout').setAttribute('aria-selected', i === 3 ? 'true' : 'false');
+    $('tabBlock').setAttribute('aria-selected', i === 3 ? 'true' : 'false');
+    $('tabAbout').setAttribute('aria-selected', i === 4 ? 'true' : 'false');
   }
   pager.addEventListener('scroll', syncTabs, { passive: true });
   tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     pager.scrollTo({ left: +b.dataset.i * pager.clientWidth, behavior: 'smooth' });
   }));
+
+  /* ---------- app blocker (native Android only) ---------- */
+  (function () {
+    const B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Blocker;
+    if (!B) { $('blkNative').hidden = true; $('blkWeb').hidden = false; return; }
+    let apps = [], sel = new Set(), loaded = false;
+    const row = (html) => { const d = document.createElement('div'); d.className = 'cardBar'; d.style.margin = '0'; d.innerHTML = html; return d; };
+    async function status() {
+      const st = await B.status(), box = $('blkStatus');
+      box.innerHTML = '';
+      const lock = st.locked ? 'Locked now until ' + st.until + '. Blocked apps are shut.' : 'Not in a locked window right now.';
+      box.append(row('<span>' + lock + '</span>'));
+      const a = row('<span>Blocking service: <b>' + (st.accessibility ? 'ON' : 'OFF') + '</b></span>');
+      if (!st.accessibility) {
+        const b = document.createElement('button'); b.className = 'primary small'; b.textContent = 'Enable';
+        b.onclick = () => B.openAccessibility(); a.append(b);
+      }
+      box.append(a);
+      const d = row('<span>Uninstall protection: <b>' + (st.admin ? 'ON' : 'OFF') + '</b></span>');
+      if (!st.admin) {
+        const b = document.createElement('button'); b.className = 'primary small'; b.textContent = 'Enable';
+        b.onclick = () => B.requestAdmin(); d.append(b);
+      }
+      box.append(d);
+      if (!st.accessibility) {
+        const h = document.createElement('div'); h.style.cssText = 'color:var(--muted);font-size:.85rem;line-height:1.5';
+        h.innerHTML = 'If Android says <i>"Restricted setting"</i>: <a href="#" id="blkInfo" style="color:var(--accent)">open App info</a> → ⋮ menu → <b>Allow restricted settings</b>, then enable "Timed Reader Blocker" in Accessibility. Do this outside the locked hours.';
+        box.append(h);
+        h.querySelector('#blkInfo').onclick = (e) => { e.preventDefault(); B.openAppInfo(); };
+      }
+    }
+    function draw() {
+      const q = $('blkSearch').value.trim().toLowerCase(), list = $('blkList');
+      list.innerHTML = '';
+      apps.filter(a => !q || a.name.toLowerCase().includes(q)).forEach(a => {
+        const l = document.createElement('label');
+        l.className = 'cardItem'; l.style.cssText = 'flex-direction:row;align-items:center;min-height:0;padding:10px 14px;gap:12px';
+        const c = document.createElement('input'); c.type = 'checkbox'; c.checked = sel.has(a.pkg);
+        c.onchange = () => toggle(a.pkg, c);
+        const t = document.createElement('span'); t.textContent = a.name;
+        l.append(c, t); list.append(l);
+      });
+      $('blkCount').textContent = sel.size + ' selected';
+    }
+    async function toggle(pkg, box) {
+      if (box.checked) sel.add(pkg); else sel.delete(pkg);
+      const r = await B.setBlocked({ pkgs: [...sel] });
+      sel = new Set(r.pkgs);
+      $('blkSave').textContent = r.locked ? 'Locked: apps can only be added now' : 'Saved';
+      draw();
+    }
+    async function load() {
+      try {
+        const [a, b] = await Promise.all([B.getApps(), B.getBlocked()]);
+        apps = a.apps; sel = new Set(b.pkgs); loaded = true; draw();
+      } catch (e) { $('blkList').textContent = 'Could not load apps: ' + e; }
+      status().catch(() => {});
+    }
+    $('blkSearch').addEventListener('input', draw);
+    $('tabBlock').addEventListener('click', () => { loaded ? status().catch(() => {}) : load(); });
+    pager.addEventListener('scroll', () => { if (Math.round(pager.scrollLeft / (pager.clientWidth || 1)) === 3 && !loaded) load(); }, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && loaded) status().catch(() => {}); });
+  })();
 
   /* ---------- setup ---------- */
   const fileInput = $('file'), drop = $('drop');
