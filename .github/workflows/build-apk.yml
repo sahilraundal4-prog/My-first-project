@@ -34,6 +34,9 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Add app blocker (native code)
+        run: node inject-native.js
+
       - name: Build debug APK
         working-directory: android
         run: |
